@@ -6,6 +6,5 @@ export const ConnectDB = async () => {
         console.log("Database is connect")
     } catch (error) {
         console.log(error)
-        process.exit(1)
     }
 }
