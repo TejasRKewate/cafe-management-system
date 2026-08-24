@@ -2,7 +2,8 @@ import Menus from './menu.model.js'
 
 export const createMenu = async (req, res) => {
     try {
-        const { name, description, category, price } = req.body
+        const { name, description, category, price, imageUrl } = req.body
+
         if (!name || !description || !category) {
             return res.status(400).json({ message: "name,description,category not must be empty" })
         }
@@ -14,9 +15,12 @@ export const createMenu = async (req, res) => {
         if (existsItem) {
             return res.status(409).json({ message: "Item is already exists" })
         }
-
+        if (!req.file) {
+            return res.status(400).json({ message: "Image file is required" })
+        }
         const item = await Menus({
-            name, description, category, price
+            name, description, category, price, imageUrl: req.file.path
+
         })
 
         await item.save()
@@ -29,9 +33,15 @@ export const createMenu = async (req, res) => {
     }
 }
 
-const getMenus = async () => {
+export const getMenus = async (req, res) => {
     try {
-        const { category } = req.params
+        const { category } = req.query
+        const filter = category ? { category } : {}
+        const menus = await Menus.find(filter)
+        // if (menus.length <= 0) {
+        //     res.status(200).json({ message: "Not found" })
+        // }
+        return res.status(200).json({ data: menus })
     } catch (error) {
         console.log(error.message)
         return res.status(500).json({
